@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#153b63">
+<title>Pengumuman Hasil Nilai | SMP Negeri 25 Surakarta</title>
+<style>
+:root{--navy:#153b63;--blue:#245b8f;--gold:#e7b85c;--ink:#203247;--muted:#66788a;--bg:#f2f6fa;--line:#e1e9f0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(125deg,#102f50,#245b8f);color:#fff;padding:34px 18px 58px;text-align:center}
+.seal{width:62px;height:62px;border:2px solid #ffffff88;border-radius:50%;display:grid;place-items:center;margin:0 auto 13px;font-size:27px}
+header .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#d9e8f5}
+h1{font-size:clamp(23px,4vw,34px);margin:10px 0 8px}header p{margin:5px 0;color:#e3edf6;font-size:14px}
+main{width:min(720px,calc(100% - 28px));margin:-32px auto 38px;position:relative}
+.panel{background:#fff;border-radius:18px;padding:26px;box-shadow:0 12px 35px #17365318}
+.intro{text-align:center;margin-bottom:22px}.intro h2{margin:0 0 7px;font-size:21px;color:var(--navy)}.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+label{display:block;font-weight:700;font-size:13px;margin:17px 0 8px;color:#344b61}
+input,select{width:100%;padding:14px 13px;border:1px solid #cbd8e4;border-radius:10px;font-size:15px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #245b8f18}
+button{width:100%;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:14px;font-weight:700;font-size:15px;margin-top:18px;cursor:pointer}
+button:hover{background:#204f7d}
+.result{display:none;margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.result-head{background:#f6f9fc;padding:18px 20px;border-bottom:1px solid var(--line)}
+.result-head small{color:var(--muted);font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.result-head h3{margin:7px 0 4px;font-size:18px;color:var(--navy)}
+.result-head p{margin:0;color:var(--muted);font-size:13px}
+.score-area{padding:22px;text-align:center}
+.score-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.score{font-size:58px;font-weight:800;color:var(--navy);margin:5px 0}
+.pill{display:inline-block;padding:7px 15px;border-radius:30px;font-weight:700;font-size:13px;background:#e8eef5;color:#314c68}
+.pill.a,.pill.b,.pill.c{background:#e5f5ec;color:#17633b}.pill.d{background:#fff0df;color:#94530b}
+.message{font-size:13px;line-height:1.55;color:var(--muted);margin:15px 0 0}
+.error{display:none;margin-top:16px;padding:13px;border-radius:10px;background:#fff1f0;color:#a33b32;font-size:14px;line-height:1.5}
+.privacy{margin:18px 3px 0;color:#778796;font-size:11px;line-height:1.55;text-align:center}
+footer{text-align:center;color:#8392a0;font-size:12px;padding:0 15px 28px}
+@media(max-width:480px){.panel{padding:20px}.score{font-size:50px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="seal">✦</div>
+  <div class="eyebrow">SMP Negeri 25 Surakarta</div>
+  <h1>Pengumuman Hasil Penilaian</h1>
+  <p>Bahasa Indonesia · Tahun Pelajaran 2026/2027</p>
+</header>
+<main>
+<section class="panel">
+  <div class="intro">
+    <h2>Cek Hasil Nilai Siswa</h2>
+    <p>Masukkan nama lengkap dan pilih kelas untuk melihat hasil penilaian.</p>
+  </div>
+  <form id="lookupForm">
+    <label for="studentName">Nama lengkap siswa</label>
+    <input id="studentName" type="text" placeholder="Ketik nama sesuai data sekolah" autocomplete="off" required>
+    <label for="studentClass">Kelas</label>
+    <select id="studentClass" required>
+      <option value="">Pilih kelas</option>
+      <option>8F</option><option>8G</option><option>8H</option>
+    </select>
+    <button type="submit">Lihat Hasil Nilai</button>
+  </form>
+  <div class="error" id="errorBox" role="alert">Data siswa tidak ditemukan. Periksa kembali ejaan nama dan kelas.</div>
+  <section class="result" id="resultBox" aria-live="polite">
+    <div class="result-head">
+      <small>Hasil penilaian siswa</small>
+      <h3 id="outName"></h3>
+      <p id="outClass"></p>
+    </div>
+    <div class="score-area">
+      <div class="score-label">Nilai akhir</div>
+      <div class="score" id="outScore"></div>
+      <span class="pill" id="outGrade"></span>
+      <p class="message" id="outMessage"></p>
+    </div>
+  </section>
+  <p class="privacy">Gunakan data ini sebagai informasi hasil belajar. Jika terdapat ketidaksesuaian, silakan menghubungi guru mata pelajaran.</p>
+</section>
+</main>
+<footer>© 2026 SMP Negeri 25 Surakarta</footer>
+<script>
+const students = [{"nama": "ADALGISA KHANZA ARKHAREGA", "kelas": "8F", "nilai": 73, "predikat": "D"}, {"nama": "ADEA RASYA MAHIRA SUHIRMAN", "kelas": "8F", "nilai": 69, "predikat": "D"}, {"nama": "AILA SYIFA GHAISANI", "kelas": "8F", "nilai": 49, "predikat": "D"}, {"nama": "AKTOR VIRTUE ATWA PARNO", "kelas": "8F", "nilai": 70, "predikat": "D"}, {"nama": "ALDIO RASYA SAPUTRO", "kelas": "8F", "nilai": 61, "predikat": "D"}, {"nama": "ANDREW VAJRA PRAMANA SANJAYA", "kelas": "8F", "nilai": 51, "predikat": "D"}, {"nama": "ARINDA SHAQUEELA MAHESWARI", "kelas": "8F", "nilai": 67, "predikat": "D"}, {"nama": "ARTETA BINTANG PRASETYA", "kelas": "8F", "nilai": 54, "predikat": "D"}, {"nama": "ASYABIL MAULANA LUTFAN PUTRA DADING", "kelas": "8F", "nilai": 41, "predikat": "D"}, {"nama": "AZKA ALFARIZZI PUGUH RIFANDHANY", "kelas": "8F", "nilai": 56, "predikat": "D"}, {"nama": "DESCRESYA PUTRI KALINDA", "kelas": "8F", "nilai": 53, "predikat": "D"}, {"nama": "JULIA PUTRI ROHMADONA", "kelas": "8F", "nilai": 56, "predikat": "D"}, {"nama": "KALILA TAHTA SETIYADI", "kelas": "8F", "nilai": 64, "predikat": "D"}, {"nama": "KHAIRUNNISA NUR AMALINA", "kelas": "8F", "nilai": 56, "predikat": "D"}, {"nama": "LAVANIASHA JEROLINE YOHANA PURBANING TYAS", "kelas": "8F", "nilai": 60, "predikat": "D"}, {"nama": "MUHAMMAD ANSORUDIN", "kelas": "8F", "nilai": 70, "predikat": "D"}, {"nama": "MUHAMMAD ARYA FEBRIANTO", "kelas": "8F", "nilai": 49, "predikat": "D"}, {"nama": "NAUFAL ZAKI WAHYU SAPUTRA", "kelas": "8F", "nilai": 71, "predikat": "D"}, {"nama": "NAYLA DYAH PRATIWI", "kelas": "8F", "nilai": 53, "predikat": "D"}, {"nama": "NAYSILA NUR AIDA", "kelas": "8F", "nilai": 66, "predikat": "D"}, {"nama": "NIA TRI NINGSIH", "kelas": "8F", "nilai": 46, "predikat": "D"}, {"nama": "OSWYT BIAN PRATAMA", "kelas": "8F", "nilai": 51, "predikat": "D"}, {"nama": "RAPI PRAMADITIA", "kelas": "8F", "nilai": 70, "predikat": "D"}, {"nama": "REVAN PRIYADIKA", "kelas": "8F", "nilai": 60, "predikat": "D"}, {"nama": "REYHAN IRVANTO ANUGRAH PRATAMA", "kelas": "8F", "nilai": 57, "predikat": "D"}, {"nama": "SASMITO AMRETA NARENDRA", "kelas": "8F", "nilai": 77, "predikat": "C"}, {"nama": "SASMITO TIRTA NARENDRA", "kelas": "8F", "nilai": 70, "predikat": "D"}, {"nama": "VANIA ABHISTA TSANY KURNIAWAN", "kelas": "8F", "nilai": 56, "predikat": "D"}, {"nama": "VICKY DWI FEBRIANSAH", "kelas": "8F", "nilai": 41, "predikat": "D"}, {"nama": "WILDAN AL FIRDAUS", "kelas": "8F", "nilai": 73, "predikat": "D"}, {"nama": "ADILA PUTRI", "kelas": "8G", "nilai": 61, "predikat": "D"}, {"nama": "AFHIKA MARSHA SAPUTRA", "kelas": "8G", "nilai": 66, "predikat": "D"}, {"nama": "AFIKA ELENA RAMADHAN", "kelas": "8G", "nilai": 65, "predikat": "D"}, {"nama": "ASAYAKA AVALOKITESVARA HARIS", "kelas": "8G", "nilai": 65, "predikat": "D"}, {"nama": "ASTALIKA PUTRI", "kelas": "8G", "nilai": 50, "predikat": "D"}, {"nama": "ATAYA LALITA ELISIA LOIS", "kelas": "8G", "nilai": 71, "predikat": "D"}, {"nama": "AZKA MAHESA HUTAMA", "kelas": "8G", "nilai": 66, "predikat": "D"}, {"nama": "AZKARIAN DARELL IKWANTORO", "kelas": "8G", "nilai": 68, "predikat": "D"}, {"nama": "BIMO HABIBIE MAILANO SAPUTRA", "kelas": "8G", "nilai": 73, "predikat": "D"}, {"nama": "DASTAN ALVARO HARYADI", "kelas": "8G", "nilai": 69, "predikat": "D"}, {"nama": "DINDA VALENCIA ARI WIGUNA", "kelas": "8G", "nilai": 69, "predikat": "D"}, {"nama": "DIONYS PUTRA AMIGUS", "kelas": "8G", "nilai": 69, "predikat": "D"}, {"nama": "DISHA AULIA RISQI", "kelas": "8G", "nilai": 60, "predikat": "D"}, {"nama": "ELISABETH LILIANA", "kelas": "8G", "nilai": 76, "predikat": "C"}, {"nama": "ERIKA PUTRI RACHMAN", "kelas": "8G", "nilai": 70, "predikat": "D"}, {"nama": "GIBRAN ALIFO ANUGRAH PRASETYO", "kelas": "8G", "nilai": 63, "predikat": "D"}, {"nama": "GUNTUR DWI PRASETYO", "kelas": "8G", "nilai": 60, "predikat": "D"}, {"nama": "INSAN DZAKY KHOIRUL AZZAM", "kelas": "8G", "nilai": 60, "predikat": "D"}, {"nama": "IQBAL FATKHUL ROHMAN", "kelas": "8G", "nilai": 33, "predikat": "D"}, {"nama": "IRSYAD YUSRON BINTANG", "kelas": "8G", "nilai": 53, "predikat": "D"}, {"nama": "JESICA CHELISTIN LEILANI", "kelas": "8G", "nilai": 68, "predikat": "D"}, {"nama": "JOVITA CHELISTIN LEILANI", "kelas": "8G", "nilai": 70, "predikat": "D"}, {"nama": "KEIRERA BILQIS MAYZALUNA KHANSA", "kelas": "8G", "nilai": 56, "predikat": "D"}, {"nama": "MUHAMMAD ALIF MUSYAFA", "kelas": "8G", "nilai": 28, "predikat": "D"}, {"nama": "MUHAMMAD DAVA BAGUS SAPUTRA", "kelas": "8G", "nilai": 50, "predikat": "D"}, {"nama": "MUHAMMAD FAESYA FADULLOH", "kelas": "8G", "nilai": 43, "predikat": "D"}, {"nama": "NARPATHI PUTRA RAMADHAN", "kelas": "8G", "nilai": 38, "predikat": "D"}, {"nama": "PRADIPTA ARDHYASTHA KURNIA", "kelas": "8G", "nilai": 56, "predikat": "D"}, {"nama": "RHOMADONI ZAINAL ARIFIN", "kelas": "8G", "nilai": 70, "predikat": "D"}, {"nama": "AISA SAFA ANINDIA", "kelas": "8H", "nilai": 63, "predikat": "D"}, {"nama": "AISYAH KUSUMA", "kelas": "8H", "nilai": 59, "predikat": "D"}, {"nama": "ALVINO IXHO WIBOWO", "kelas": "8H", "nilai": 63, "predikat": "D"}, {"nama": "ATHALIA SAFIRA ZAHRA", "kelas": "8H", "nilai": 68, "predikat": "D"}, {"nama": "AVIQA FIORENZA JANITRA", "kelas": "8H", "nilai": 73, "predikat": "D"}, {"nama": "BYAN BUDIANTO", "kelas": "8H", "nilai": 54, "predikat": "D"}, {"nama": "CAROLINE MAHESTRI UTAMI", "kelas": "8H", "nilai": 69, "predikat": "D"}, {"nama": "DAFFA SYARIF HABIBULLAH", "kelas": "8H", "nilai": 56, "predikat": "D"}, {"nama": "FEBIYANTI KUSUMA DEWI", "kelas": "8H", "nilai": 59, "predikat": "D"}, {"nama": "FELLIA OKTANISA", "kelas": "8H", "nilai": 70, "predikat": "D"}, {"nama": "GATOT DEWA WIRA PRABAWA", "kelas": "8H", "nilai": 44, "predikat": "D"}, {"nama": "GATOT DEWA WIRA PRATAMA", "kelas": "8H", "nilai": 40, "predikat": "D"}, {"nama": "HABIBI EL FARABY", "kelas": "8H", "nilai": 51, "predikat": "D"}, {"nama": "KHUMAIRA PUTRI", "kelas": "8H", "nilai": 55, "predikat": "D"}, {"nama": "KIARA AVANI PUTRI PRATIWI", "kelas": "8H", "nilai": 71, "predikat": "D"}, {"nama": "KINNARA AILSA FATEEN", "kelas": "8H", "nilai": 56, "predikat": "D"}, {"nama": "MUHAMMAD FATHIR AD DZIKRULAH", "kelas": "8H", "nilai": 48, "predikat": "D"}, {"nama": "MUHAMMAD HAFIIZH PAMUNGKAS", "kelas": "8H", "nilai": 46, "predikat": "D"}, {"nama": "NINDI KURNIA JAYA", "kelas": "8H", "nilai": 65, "predikat": "D"}, {"nama": "NOVI KUSUMA WARDHANI", "kelas": "8H", "nilai": 70, "predikat": "D"}, {"nama": "PETRUS PANCA RIHNO GRINA MAJAYA", "kelas": "8H", "nilai": 39, "predikat": "D"}, {"nama": "PUTRO SASONGKO", "kelas": "8H", "nilai": 39, "predikat": "D"}, {"nama": "RADINKA KARIMULLAH", "kelas": "8H", "nilai": 58, "predikat": "D"}, {"nama": "RAFAEL ERIC GESTALNO", "kelas": "8H", "nilai": 73, "predikat": "D"}, {"nama": "RIJAL RAFIF ZUFAR", "kelas": "8H", "nilai": 45, "predikat": "D"}, {"nama": "SATRIA FATHIR MUHAMMAD", "kelas": "8H", "nilai": 54, "predikat": "D"}];
+const form = document.getElementById('lookupForm');
+const errorBox = document.getElementById('errorBox');
+const resultBox = document.getElementById('resultBox');
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = document.getElementById('studentName').value.trim().toLocaleUpperCase('id-ID').replace(/\s+/g,' ');
+  const kelas = document.getElementById('studentClass').value;
+  const found = students.find(s => s.nama.toLocaleUpperCase('id-ID').replace(/\s+/g,' ') === name && s.kelas === kelas);
+  if(!found){ resultBox.style.display='none'; errorBox.style.display='block'; return; }
+  errorBox.style.display='none';
+  document.getElementById('outName').textContent = found.nama;
+  document.getElementById('outClass').textContent = 'Kelas ' + found.kelas + ' · Bahasa Indonesia';
+  document.getElementById('outScore').textContent = found.nilai;
+  const grade = document.getElementById('outGrade');
+  grade.textContent = 'Predikat ' + found.predikat;
+  grade.className = 'pill ' + found.predikat.toLowerCase();
+  document.getElementById('outMessage').textContent =
+    found.nilai >= 75 ? 'Terus pertahankan semangat belajar dan tingkatkan prestasimu.' :
+    'Tetap semangat. Silakan berdiskusi dengan guru untuk mengetahui tindak lanjut pembelajaran.';
+  resultBox.style.display='block';
+  resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+</script>
+</body>
+</html>
